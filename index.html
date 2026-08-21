@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Hindi ya English mein Excel formula dhoondhne ka aasan tool - examples aur layman explanation ke saath.">
+<title>FormulaSaathi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Hind:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F2EC;
+    --surface:#FFFFFF;
+    --surface-2:#EAE7DC;
+    --ink:#182420;
+    --ink-soft:#55645D;
+    --accent:#1F6F54;
+    --accent-ink:#FFFFFF;
+    --accent-2:#B5721A;
+    --border:#D8D3C3;
+    --code-bg:#12211C;
+    --code-ink:#E8F2ED;
+    --code-border:#264238;
+    --danger:#A6402F;
+    --focus:#1F6F54;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#0E1512;
+      --surface:#16201B;
+      --surface-2:#1E2B24;
+      --ink:#ECE8DC;
+      --ink-soft:#A6B3AB;
+      --accent:#4FD1A0;
+      --accent-ink:#0B1F18;
+      --accent-2:#F0B24B;
+      --border:#2A3831;
+      --code-bg:#0A1512;
+      --code-ink:#CFE8DD;
+      --code-border:#24382F;
+      --danger:#F0897A;
+      --focus:#4FD1A0;
+    }
+  }
+  :root[data-theme="dark"]{
+    --bg:#0E1512;
+    --surface:#16201B;
+    --surface-2:#1E2B24;
+    --ink:#ECE8DC;
+    --ink-soft:#A6B3AB;
+    --accent:#4FD1A0;
+    --accent-ink:#0B1F18;
+    --accent-2:#F0B24B;
+    --border:#2A3831;
+    --code-bg:#0A1512;
+    --code-ink:#CFE8DD;
+    --code-border:#24382F;
+    --danger:#F0897A;
+    --focus:#4FD1A0;
+  }
+
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Hind', 'Noto Sans Devanagari', system-ui, sans-serif;
+    line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{ background:var(--accent); color:var(--accent-ink); }
+  a{ color:var(--accent); }
+  button{ font-family:inherit; }
+  :focus-visible{ outline:2px solid var(--focus); outline-offset:2px; border-radius:2px; }
+  @media (prefers-reduced-motion: reduce){
+    *{ animation-duration:0.001ms !important; transition-duration:0.001ms !important; }
+  }
+
+  .wrap{ max-width:920px; margin:0 auto; padding:20px 18px 80px; }
+
+  /* ---- header / formula bar ---- */
+  .topband{
+    background:
+      linear-gradient(var(--surface-2) 1px, transparent 1px),
+      linear-gradient(90deg, var(--surface-2) 1px, transparent 1px);
+    background-size: 28px 28px;
+    background-color:var(--surface);
+    border-bottom:1px solid var(--border);
+  }
+  .topband-inner{ max-width:920px; margin:0 auto; padding:34px 18px 26px; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12.5px; letter-spacing:.12em; text-transform:uppercase;
+    color:var(--accent); font-weight:600; margin:0 0 10px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .eyebrow .dot{ width:6px;height:6px;border-radius:50%;background:var(--accent-2); }
+  h1.brand{
+    font-family:'Fraunces', serif; font-weight:600; font-optical-sizing:auto;
+    font-size:clamp(30px, 5.5vw, 46px); line-height:1.08; margin:0 0 8px;
+    text-wrap:balance; letter-spacing:-0.01em;
+  }
+  h1.brand .accent{ color:var(--accent); font-style:italic; }
+  .sub{ color:var(--ink-soft); font-size:16px; max-width:60ch; margin:0 0 26px; text-wrap:balance;}
+  .sub b{ color:var(--ink); font-weight:600; }
+
+  .formula-bar{
+    display:flex; align-items:stretch; gap:0;
+    background:var(--surface); border:1.5px solid var(--border); border-radius:8px;
+    overflow:hidden; box-shadow:0 1px 0 rgba(0,0,0,0.02);
+  }
+  .fx-badge{
+    display:flex; align-items:center; justify-content:center;
+    padding:0 16px; background:var(--surface-2); color:var(--accent);
+    font-family:'IBM Plex Mono', monospace; font-weight:600; font-style:italic; font-size:16px;
+    border-right:1.5px solid var(--border); flex-shrink:0;
+  }
+  #query{
+    flex:1; border:0; outline:none; background:transparent; color:var(--ink);
+    font-family:'Hind', sans-serif; font-size:16.5px; padding:15px 14px;
+    min-width:0;
+  }
+  #query::placeholder{ color:var(--ink-soft); opacity:.85; }
+  .go-btn{
+    border:0; background:var(--accent); color:var(--accent-ink); font-weight:600;
+    padding:0 22px; cursor:pointer; font-size:15px; flex-shrink:0;
+    transition:filter .15s ease;
+  }
+  .go-btn:hover{ filter:brightness(1.08); }
+  .go-btn:active{ filter:brightness(0.95); }
+
+  .hint-row{ margin-top:10px; font-size:13px; color:var(--ink-soft); }
+  .hint-row button.try{
+    background:none;border:0;color:var(--accent);cursor:pointer;font-size:13px;
+    text-decoration:underline; text-underline-offset:2px; padding:0 2px; font-family:'Hind',sans-serif;
+  }
+
+  /* ---- version picker ---- */
+  .version-box{
+    margin-top:22px; padding:14px 16px; background:var(--surface); border:1px solid var(--border);
+    border-radius:8px;
+  }
+  .version-label{ font-size:13px; font-weight:600; color:var(--ink-soft); margin-bottom:10px;
+    text-transform:uppercase; letter-spacing:.06em; font-family:'IBM Plex Mono',monospace; }
+  .version-pills{ display:flex; flex-wrap:wrap; gap:8px; }
+  .pill{
+    border:1.5px solid var(--border); background:var(--surface); color:var(--ink);
+    padding:8px 14px; border-radius:20px; font-size:14px; cursor:pointer;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .pill:hover{ border-color:var(--accent); }
+  .pill[aria-pressed="true"]{
+    background:var(--accent); color:var(--accent-ink); border-color:var(--accent); font-weight:600;
+  }
+  .version-note{ margin-top:10px; font-size:13px; color:var(--ink-soft); display:none; }
+  .version-note.show{ display:block; }
+  .version-note b{ color:var(--accent-2); }
+
+  /* ---- categories ---- */
+  .cat-row{
+    display:flex; gap:8px; overflow-x:auto; padding:18px 18px 4px; max-width:920px; margin:0 auto;
+    scrollbar-width:thin;
+  }
+  .cat-chip{
+    flex-shrink:0; border:1px solid var(--border); background:var(--surface); color:var(--ink-soft);
+    padding:7px 13px; border-radius:6px; font-size:13.5px; cursor:pointer; white-space:nowrap;
+    font-weight:500;
+  }
+  .cat-chip:hover{ color:var(--ink); border-color:var(--accent); }
+  .cat-chip[aria-pressed="true"]{ background:var(--surface-2); color:var(--accent); border-color:var(--accent); font-weight:600; }
+
+  /* ---- results ---- */
+  .results{ padding:18px 0 0; display:flex; flex-direction:column; gap:16px; }
+  .status-line{ font-size:13.5px; color:var(--ink-soft); padding:0 2px 2px; font-family:'IBM Plex Mono',monospace; }
+  .empty-state{
+    text-align:center; padding:50px 20px; color:var(--ink-soft);
+  }
+  .empty-state .big{ font-family:'Fraunces',serif; font-size:22px; color:var(--ink); margin-bottom:6px; }
+
+  .card{
+    background:var(--surface); border:1px solid var(--border); border-radius:10px; overflow:hidden;
+  }
+  .card-head{
+    display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+    padding:16px 18px 10px;
+    background:
+      linear-gradient(var(--surface-2) 1px, transparent 1px),
+      linear-gradient(90deg, var(--surface-2) 1px, transparent 1px);
+    background-size:20px 20px;
+  }
+  .card-title-hi{ font-family:'Fraunces',serif; font-weight:600; font-size:20px; margin:0; }
+  .card-title-en{ font-size:13.5px; color:var(--ink-soft); margin-top:2px; }
+  .card-cat{
+    flex-shrink:0; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.05em;
+    text-transform:uppercase; color:var(--accent); background:var(--surface); border:1px solid var(--border);
+    padding:4px 8px; border-radius:5px; white-space:nowrap;
+  }
+  .card-body{ padding:6px 18px 18px; }
+
+  .formula-strip{
+    display:flex; align-items:center; gap:10px; background:var(--code-bg); border:1px solid var(--code-border);
+    border-radius:7px; padding:12px 14px; margin:10px 0; overflow-x:auto;
+  }
+  .formula-strip code{
+    font-family:'IBM Plex Mono',monospace; color:var(--code-ink); font-size:14.5px; white-space:pre;
+    flex:1;
+  }
+  .copy-btn{
+    flex-shrink:0; background:transparent; border:1px solid var(--code-border); color:var(--code-ink);
+    border-radius:5px; padding:6px 10px; font-size:12px; cursor:pointer; font-family:'Hind',sans-serif;
+  }
+  .copy-btn:hover{ border-color:var(--accent); color:var(--accent); }
+  .copy-btn.copied{ border-color:var(--accent); color:var(--accent); }
+
+  .fallback-note{
+    font-size:12.5px; color:var(--accent-2); margin:-2px 0 10px; display:flex; gap:6px; align-items:flex-start;
+  }
+
+  .explain{ font-size:15px; margin:8px 0; }
+  .explain .hi{ margin-bottom:4px; }
+  .explain .en{ color:var(--ink-soft); font-size:13.5px; }
+
+  .example-box{
+    margin-top:12px; padding:12px 14px; background:var(--surface-2); border-radius:7px; border:1px solid var(--border);
+  }
+  .example-box .ex-label{
+    font-family:'IBM Plex Mono',monospace; font-size:11px; text-transform:uppercase; letter-spacing:.06em;
+    color:var(--ink-soft); margin-bottom:6px; font-weight:600;
+  }
+  .example-box .ex-text{ font-size:14px; }
+  .example-box .ex-text .en{ color:var(--ink-soft); font-size:13px; margin-top:4px; }
+
+  .tip{ margin-top:10px; font-size:13.5px; color:var(--ink-soft); padding-left:2px; }
+  .tip b{ color:var(--ink); }
+
+  footer{ text-align:center; padding:34px 18px 10px; color:var(--ink-soft); font-size:13px; }
+  footer .fmark{ font-family:'IBM Plex Mono',monospace; color:var(--accent); }
+
+  @media (max-width:520px){
+    .fx-badge{ padding:0 10px; font-size:14px; }
+    #query{ font-size:15.5px; padding:13px 10px; }
+    .go-btn{ padding:0 14px; font-size:14px; }
+    .card-head{ flex-direction:column; align-items:flex-start; gap:4px; }
+  }
+</style>
+</head>
+<body>
+<div class="topband">
+  <div class="topband-inner">
+    <p class="eyebrow"><span class="dot"></span> हिंदी + English • फॉर्मूला खोजें</p>
+    <h1 class="brand">Formula<span class="accent">Saathi</span></h1>
+    <p class="sub">Apna Excel सवाल Hindi ya English, jaise bhi chahe, likhiye — <b>formula, example aur आसान समझ</b> saath mein मिलेगी.<br>Type your Excel question in Hindi or English and get the formula, a worked example, and a plain-language explanation.</p>
+
+    <form class="formula-bar" id="searchForm">
+      <span class="fx-badge">fx</span>
+      <input id="query" type="text" autocomplete="off" spellcheck="false"
+        placeholder="जैसे: 'do sheet ka data match karna hai' या 'age from date of birth'" />
+      <button type="submit" class="go-btn">फॉर्मूला दिखाएँ</button>
+    </form>
+    <p class="hint-row">Try:
+      <button type="button" class="try" data-q="do column match duplicate nikalna">duplicate nikalna</button> ·
+      <button type="button" class="try" data-q="date of birth se age nikalna">age from DOB</button> ·
+      <button type="button" class="try" data-q="condition ke sath total sum karna">sum with condition</button> ·
+      <button type="button" class="try" data-q="naam ka pehla aur last part alag karna">split name</button>
+    </p>
+
+    <div class="version-box">
+      <div class="version-label">आपके पास Excel का कौन सा version है? / Which Excel version do you have?</div>
+      <div class="version-pills" id="versionPills" role="group" aria-label="Excel version">
+        <button type="button" class="pill" data-tier="modern" aria-pressed="false">Excel 365 / 2021</button>
+        <button type="button" class="pill" data-tier="mid" aria-pressed="false">Excel 2016 / 2019</button>
+        <button type="button" class="pill" data-tier="legacy" aria-pressed="false">Excel 2007–2013</button>
+        <button type="button" class="pill" data-tier="legacy" aria-pressed="false" id="idkPill">पता नहीं / Not sure</button>
+      </div>
+      <p class="version-note" id="versionNote"></p>
+    </div>
+  </div>
+</div>
+
+<div class="cat-row" id="catRow"></div>
+
+<div class="wrap">
+  <div class="results" id="results"></div>
+</div>
+
+<footer>
+  <p>Yeh tool poori tarah <b>offline/browser-only</b> chalta hai — koi data server par nahi jaata.<br>
+  Made for everyone who just wants their Excel formula, <span class="fmark">fast &amp; simple</span>.</p>
+</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  var DB = [
+    // ---------------- LOOKUP ----------------
+    {id:"vlookup", cat:"lookup",
+     hi:"दूसरी sheet/table se value ढूंढना", en:"Look up a value from another table",
+     kw:["vlookup","lookup","dhundh","dhundhna","doosri sheet se","dusri table se","id se naam","roll number se naam","match karke value lana","find value from table","ek sheet se doosri me data"],
+     modern:'=XLOOKUP(A2, Naam!A:A, Naam!B:B, "Nahi mila")',
+     legacy:"=VLOOKUP(A2, Naam!$A:$B, 2, FALSE)",
+     ex:{hi:"A2 me Roll No 'R102' hai. Doosri sheet 'Naam' ke column A me Roll No aur column B me Student ka naam hai. Upar wala formula us Roll No ka naam laa dega.",
+         en:"A2 has Roll No 'R102'. Sheet 'Naam' has Roll No in column A and Student name in column B — the formula above pulls back the matching name."},
+     tip:"Table range ko $ lagakar lock karein (jaise $A:$B) taaki formula copy karte waqt range na hile."},
+
+    {id:"index_match", cat:"lookup",
+     hi:"Column ke left se bhi value nikalna (INDEX+MATCH)", en:"Two-way lookup, even to the left (INDEX+MATCH)",
+     kw:["index match","left side se lookup","vlookup left side","reverse lookup","column ke bayi taraf se dhundhna","two way lookup"],
+     legacy:"=INDEX(Naam!$A:$A, MATCH(B2, Naam!$C:$C, 0))",
+     ex:{hi:"VLOOKUP sirf right side ka data laata hai. Agar naam column C me hai aur aapko column A se ID chahiye (yaani left side), to INDEX+MATCH use karein.",
+         en:"VLOOKUP only pulls data to the right of the lookup column. When you need a value from a column to the left, INDEX+MATCH does it either direction."}},
+
+    {id:"hlookup", cat:"lookup",
+     hi:"Row me se (horizontally) value dhundhna", en:"Look up a value across a row",
+     kw:["hlookup","horizontal lookup","row se dhundhna","upar row me headers"],
+     legacy:"=HLOOKUP(A2, $B$1:$H$5, 3, FALSE)",
+     ex:{hi:"Jab data columns me na hokar rows me phaila ho (jaise headers pehli row me hain), tab HLOOKUP kaam aata hai — VLOOKUP jaisa hi hai bas horizontal.",
+         en:"When your headers run across a row instead of down a column, HLOOKUP works just like VLOOKUP but horizontally."}},
+
+    // ---------------- MATH / CONDITIONAL AGGREGATION ----------------
+    {id:"sumif", cat:"math",
+     hi:"Ek condition ke sath total jodna", en:"Add up numbers that meet one condition",
+     kw:["sumif","condition ke sath sum","jod","total nikalna city wise","ek shart me total","sum with one condition"],
+     legacy:'=SUMIF(C:C, "Delhi", D:D)',
+     ex:{hi:"Column C me city aur D me sale amount hai. Yeh formula sirf 'Delhi' waali rows ka total D column se jod dega.",
+         en:"Column C has city, D has sale amount. This adds up only the amounts where the city is 'Delhi'."}},
+
+    {id:"sumifs", cat:"math",
+     hi:"Do ya zyada conditions ke sath total jodna", en:"Add up numbers meeting multiple conditions",
+     kw:["sumifs","multiple condition sum","2 shart","ek se zyada condition me total","month aur city dono ke hisab se sum"],
+     legacy:'=SUMIFS(D:D, C:C, "Delhi", E:E, "Jan")',
+     ex:{hi:"Yeh sirf un rows ka D column total dega jaha city 'Delhi' HO AUR month 'Jan' bhi ho — dono shart ek saath.",
+         en:"This totals column D only where the city is 'Delhi' AND the month is 'Jan' — both conditions together."}},
+
+    {id:"countif", cat:"math",
+     hi:"Ek condition waali entries ginna", en:"Count entries matching one condition",
+     kw:["countif","ginti karna","kitni baar aaya","count","kitne log pass hue","duplicate count karna"],
+     legacy:'=COUNTIF(B:B, "Pass")',
+     ex:{hi:"Column B me result likha hai (Pass/Fail). Yeh formula batayega kitne students 'Pass' hain.",
+         en:"Column B holds Pass/Fail. This counts how many rows say 'Pass'."}},
+
+    {id:"countifs", cat:"math",
+     hi:"Do ya zyada conditions waali entries ginna", en:"Count entries matching multiple conditions",
+     kw:["countifs","multiple condition count","2 shart ginti","branch aur status dono se count"],
+     legacy:'=COUNTIFS(B:B, "Pass", C:C, "Science")',
+     ex:{hi:"Yeh sirf un students ko ginega jo 'Pass' HAIN aur unka subject 'Science' bhi hai.",
+         en:"This counts only rows where result is 'Pass' AND subject is 'Science'."}},
+
+    {id:"averageif", cat:"math",
+     hi:"Condition ke sath average nikalna", en:"Average numbers that meet a condition",
+     kw:["averageif","ausat nikalna condition ke sath","average marks branch wise"],
+     legacy:'=AVERAGEIF(C:C, "Science", D:D)',
+     ex:{hi:"Sirf 'Science' subject waale students ke marks (column D) ka average nikaal dega.",
+         en:"Returns the average of column D only for rows where the subject is 'Science'."}},
+
+    {id:"maxifs_minifs", cat:"math",
+     hi:"Condition ke sath highest/lowest value nikalna", en:"Highest / lowest value that meets a condition",
+     kw:["maxifs","minifs","highest condition ke sath","sabse zyada sabse kam"],
+     mid:'=MAXIFS(D:D, C:C, "Delhi")   ·   =MINIFS(D:D, C:C, "Delhi")',
+     legacy:'{=MAX(IF(C:C="Delhi", D:D))}   (Ctrl+Shift+Enter dabakar likhein)',
+     note:"MAXIFS/MINIFS sirf Excel 2016 (update ke baad) ya 2019/365 me kaam karta hai. Purane version me array formula (Ctrl+Shift+Enter) use karein.",
+     ex:{hi:"'Delhi' city ki sabse zyada sale amount dhundhni ho to MAXIFS (naye Excel) ya array formula (purane Excel) use karein.",
+         en:"To find the highest sale amount for 'Delhi', use MAXIFS on newer Excel or the array-formula version on older Excel."}},
+
+    {id:"weighted_average", cat:"math",
+     hi:"Weighted average (alag-alag weight ke sath average)", en:"Weighted average using SUMPRODUCT",
+     kw:["weighted average","sumproduct","weight ke sath average","marks weightage"],
+     legacy:"=SUMPRODUCT(B2:B10, C2:C10)/SUM(C2:C10)",
+     ex:{hi:"B column me marks aur C column me us subject ka weightage (%) hai. Yeh formula sahi weighted average nikaal dega, simple AVERAGE nahi chalega.",
+         en:"Column B has marks, column C has each subject's weight. Plain AVERAGE won't respect the weights — SUMPRODUCT does."}},
+
+    // ---------------- LOGIC ----------------
+    {id:"if_basic", cat:"logic",
+     hi:"Condition check karke do me se ek result dena (IF)", en:"Return one of two results based on a condition",
+     kw:["if formula","agar to","condition lagana","pass fail dikhana","yes no formula"],
+     legacy:'=IF(B2>=40, "Pass", "Fail")',
+     ex:{hi:"Agar B2 (marks) 40 ya usse zyada hai to 'Pass' likh dega, warna 'Fail'.",
+         en:"If B2 (marks) is 40 or more it shows 'Pass', otherwise 'Fail'."}},
+
+    {id:"if_nested", cat:"logic",
+     hi:"3 ya usse zyada conditions ek saath check karna (Nested IF / IFS)", en:"Check several conditions at once",
+     kw:["nested if","multiple condition if","grade nikalna","ifs formula","kai condition ek sath"],
+     modern:'=IFS(B2>=90,"A", B2>=75,"B", B2>=60,"C", TRUE,"D")',
+     mid:'=IFS(B2>=90,"A", B2>=75,"B", B2>=60,"C", TRUE,"D")',
+     legacy:'=IF(B2>=90,"A", IF(B2>=75,"B", IF(B2>=60,"C","D")))',
+     note:"IFS function Excel 2016(update)/2019/365 me hai. Usse purane version me nested IF (IF ke andar IF) use karna padega.",
+     ex:{hi:"Marks ke hisab se grade A/B/C/D dena ho to naye Excel me IFS aasan hai, purane Excel me IF ke andar IF likhna padta hai.",
+         en:"To assign grades A/B/C/D by marks, newer Excel can use IFS; older Excel needs IF nested inside IF."}},
+
+    {id:"and_or", cat:"logic",
+     hi:"Do conditions dono sahi hone chahiye ya koi ek (AND / OR)", en:"Require all conditions or just one (AND / OR)",
+     kw:["and or formula","dono condition sahi ho","koi ek condition sahi ho","and function","or function"],
+     legacy:'=IF(AND(B2>=40, C2>=40), "Pass", "Fail")   ·   =IF(OR(B2="VIP", C2>10000), "Special", "Normal")',
+     ex:{hi:"AND tab TRUE deta hai jab SAARI conditions sahi ho. OR tab TRUE deta hai jab KOI EK bhi condition sahi ho.",
+         en:"AND is true only when every condition is true; OR is true if even one condition is true."}},
+
+    {id:"iferror", cat:"logic",
+     hi:"#N/A ya error ki jagah kuch aasan likhwana", en:"Show a friendly message instead of an error",
+     kw:["iferror","error hatana","n/a error","div/0 error","formula me error aa raha"],
+     legacy:'=IFERROR(VLOOKUP(A2, Naam!$A:$B, 2, FALSE), "Nahi mila")',
+     ex:{hi:"Agar VLOOKUP ko match nahi milta to #N/A ke bajaye 'Nahi mila' likh kar dikhayega.",
+         en:"If the VLOOKUP inside can't find a match, it shows 'Nahi mila' instead of an ugly #N/A error."}},
+
+    // ---------------- TEXT ----------------
+    {id:"concat_join", cat:"text",
+     hi:"Do columns ka text jodna (jaise pehla + last naam)", en:"Join text from two columns (e.g. first + last name)",
+     kw:["concatenate","text jodna","naam jodna first last","combine text","& formula","join two cells"],
+     modern:'=TEXTJOIN(" ", TRUE, A2, B2)',
+     mid:'=TEXTJOIN(" ", TRUE, A2, B2)',
+     legacy:'=A2&" "&B2',
+     note:"TEXTJOIN Excel 2016(update)/2019/365 me hai. Purane Excel me sirf & (ampersand) se jodein.",
+     ex:{hi:"A2 me 'Ramesh' aur B2 me 'Sharma' ho to yeh formula 'Ramesh Sharma' bana dega (beech me space ke sath).",
+         en:"If A2 is 'Ramesh' and B2 is 'Sharma', this produces 'Ramesh Sharma' with a space between."}},
+
+    {id:"left_right_mid", cat:"text",
+     hi:"Text ka shuru/aakhir/beech ka hissa nikalna", en:"Pull out part of a text string",
+     kw:["left function","right function","mid function","text ka part nikalna","pehle 3 letter","last digit nikalna","code se part nikalna"],
+     legacy:"=LEFT(A2,3)   ·   =RIGHT(A2,4)   ·   =MID(A2,2,3)",
+     ex:{hi:"A2 me 'INV20240567' ho to LEFT(A2,3) → 'INV', RIGHT(A2,4) → '0567', MID(A2,4,4) → '2024' dega.",
+         en:"If A2 is 'INV20240567': LEFT(A2,3) → 'INV', RIGHT(A2,4) → '0567', MID(A2,4,4) → '2024'."}},
+
+    {id:"split_name", cat:"text",
+     hi:"Poore naam ko pehla naam aur last naam me alag karna", en:"Split a full name into first and last name",
+     kw:["naam split karna","first name last name alag","full name divide","name splitting formula"],
+     legacy:"=LEFT(A2, FIND(\" \",A2)-1)   ·   =TRIM(MID(A2, FIND(\" \",A2)+1, 50))",
+     note:"'Data' tab me 'Text to Columns' option se bhi ek click me naam split ho sakta hai — formula ki zaroorat nahi.",
+     ex:{hi:"A2 me 'Ramesh Sharma' ho to pehla formula 'Ramesh' aur doosra 'Sharma' de dega — space ki position dhundh kar.",
+         en:"If A2 is 'Ramesh Sharma', the first formula returns 'Ramesh' and the second 'Sharma', by locating the space."}},
+
+    {id:"upper_lower_proper", cat:"text",
+     hi:"Text ko CAPITAL, small ya Title Case karna", en:"Change text to UPPER, lower, or Title Case",
+     kw:["upper case","lower case","proper case","capital letters formula","chota bada letter"],
+     legacy:"=UPPER(A2)   ·   =LOWER(A2)   ·   =PROPER(A2)",
+     ex:{hi:"A2 me 'ramesh sharma' ho to UPPER → 'RAMESH SHARMA', PROPER → 'Ramesh Sharma' (har word ka pehla letter capital).",
+         en:"If A2 is 'ramesh sharma': UPPER gives 'RAMESH SHARMA', PROPER gives 'Ramesh Sharma' (each word capitalized)."}},
+
+    {id:"trim_clean", cat:"text",
+     hi:"Extra spaces aur ganda formatting hatana", en:"Remove extra spaces and invisible junk",
+     kw:["trim formula","extra space hatana","data clean karna","spaces remove karna","vlookup match nahi ho raha space ki wajah se"],
+     legacy:"=TRIM(A2)   ·   =CLEAN(A2)   (dono ek sath: =TRIM(CLEAN(A2)))",
+     ex:{hi:"Agar kisi cell me aage-peeche ya beech me extra spaces hain (jispe VLOOKUP match nahi karta), TRIM unhe hata deta hai.",
+         en:"When a cell has stray leading, trailing, or doubled spaces (a common cause of VLOOKUP mismatches), TRIM cleans it up."}},
+
+    {id:"text_to_number", cat:"text",
+     hi:"Text me likhi number ko asli number banana", en:"Convert text that looks like a number into a real number",
+     kw:["text to number","value formula","number ban jaye","sum nahi ho raha number text hai"],
+     legacy:"=VALUE(A2)",
+     ex:{hi:"Agar column me number left-aligned dikh raha hai (matlab woh text hai) aur SUM kaam nahi kar raha, VALUE() use karein.",
+         en:"If numbers in a column are left-aligned (a sign they're stored as text) and SUM isn't working, wrap them in VALUE()."}},
+
+    {id:"substitute", cat:"text",
+     hi:"Text ke andar se ek word/character replace karna", en:"Replace one piece of text with another inside a cell",
+     kw:["substitute formula","replace formula","text replace karna","find replace ke jagah formula"],
+     legacy:'=SUBSTITUTE(A2, "-", "/")',
+     ex:{hi:"A2 me '21-08-2026' ho to yeh saare '-' ko '/' se badal kar '21/08/2026' bana dega.",
+         en:"If A2 is '21-08-2026', this swaps every '-' for '/' giving '21/08/2026'."}},
+
+    {id:"len", cat:"text",
+     hi:"Text/number me kitne characters hain, ginna", en:"Count how many characters are in a cell",
+     kw:["len formula","character count","kitne digit hai","length nikalna","mobile number 10 digit check"],
+     legacy:"=LEN(A2)",
+     ex:{hi:"Mobile number 10 digit ka hai ya nahi check karna ho to =LEN(A2)=10 likhein — TRUE/FALSE bata dega.",
+         en:"To check a mobile number has exactly 10 digits, use =LEN(A2)=10 — it returns TRUE or FALSE."}},
+
+    // ---------------- DATE & TIME ----------------
+    {id:"today_now", cat:"date",
+     hi:"Aaj ki date ya abhi ka time nikalna", en:"Get today's date or the current time",
+     kw:["today formula","current date","aaj ki date","now formula","abhi ka time"],
+     legacy:"=TODAY()   ·   =NOW()",
+     ex:{hi:"TODAY() sirf aaj ki date dega (jaise 21-08-2026), NOW() date ke sath time bhi dega. Yeh sheet kholte hi apne aap update hota hai.",
+         en:"TODAY() gives just today's date, NOW() adds the time too. Both auto-update whenever the sheet is opened."}},
+
+    {id:"date_diff_days", cat:"date",
+     hi:"Do dates ke beech kitne din hain, nikalna", en:"Find the number of days between two dates",
+     kw:["date difference","do date ke beech din","days between dates","kitne din baaki"],
+     legacy:"=B2-A2",
+     ex:{hi:"A2 me start date aur B2 me end date ho, to B2-A2 seedha days ki ginti de dega (result cell ko 'Number' format karein, date nahi).",
+         en:"With a start date in A2 and end date in B2, B2-A2 gives the day count directly (format the result cell as Number, not Date)."}},
+
+    {id:"age_dob", cat:"date",
+     hi:"Date of Birth se age (saal-mahina) nikalna", en:"Calculate age from date of birth",
+     kw:["age nikalna","date of birth se age","umar calculate karna","datedif formula","saal mahina din age"],
+     legacy:'=DATEDIF(A2, TODAY(), "Y") & " saal, " & DATEDIF(A2, TODAY(), "YM") & " mahine"',
+     ex:{hi:"A2 me Date of Birth ho, to yeh formula poore saal aur bache hue mahine bata dega, jaise '27 saal, 4 mahine'.",
+         en:"With date of birth in A2, this returns complete years and remaining months, like '27 saal, 4 mahine'."},
+     tip:"DATEDIF thoda 'chhupa hua' formula hai — Excel help me search karne se nahi milega, par sab version me chalta hai."},
+
+    {id:"networkdays", cat:"date",
+     hi:"Sirf working days (Sunday/holiday chhod kar) ginna", en:"Count working days, excluding weekends/holidays",
+     kw:["working days","networkdays","chutti chhod kar din ginna","kitne office days"],
+     legacy:"=NETWORKDAYS(A2, B2, HolidayList!$A$2:$A$20)",
+     ex:{hi:"A2 me start date aur B2 me end date ho, to yeh sirf weekdays ginega, weekends aur ek separate list me di gayi chuttiyaan chhod kar.",
+         en:"With start in A2 and end in B2, this counts only weekdays — skipping weekends and any holiday dates listed in a separate range."}},
+
+    {id:"weekday_name", cat:"date",
+     hi:"Date se din ka naam (Monday, Tuesday...) nikalna", en:"Get the day name (Monday, Tuesday…) from a date",
+     kw:["weekday name","din ka naam date se","kaunsa din hai","text format date"],
+     legacy:'=TEXT(A2, "dddd")',
+     ex:{hi:"A2 me koi date ho, yeh formula uska din ka naam bata dega, jaise 'Friday'.",
+         en:"Given a date in A2, this returns the day's name, e.g. 'Friday'."}},
+
+    {id:"add_months", cat:"date",
+     hi:"Kisi date me mahine jodna ya ghataana (EMI/due date)", en:"Add or subtract months from a date",
+     kw:["edate formula","mahine add karna date me","due date nikalna","emi date agla mahina"],
+     legacy:"=EDATE(A2, 3)   (3 mahine aage)  ·  =EDATE(A2, -1)   (1 mahina peeche)",
+     ex:{hi:"Loan ki agli 3 EMI ki date nikalni ho to A2 (pehli due date) me EDATE(A2,3) laga kar aage badhaayein.",
+         en:"To find a due date 3 months ahead of A2, use EDATE(A2,3); a negative number moves backward."}},
+
+    // ---------------- CLEAN-UP / DUPLICATES / UNIQUE ----------------
+    {id:"remove_duplicates_flag", cat:"clean",
+     hi:"Duplicate entries dhundh kar nishaan lagana", en:"Flag duplicate entries in a list",
+     kw:["duplicate nikalna","duplicate dhundhna","do baar aaya hua data","repeat entries find karna"],
+     legacy:'=IF(COUNTIF($A$2:A2, A2)>1, "Duplicate", "Unique")',
+     note:"Duplicates ko seedha hata dena ho (delete karna), to formula ki zaroorat nahi — 'Data' tab me 'Remove Duplicates' button use karein, yeh sab version me hai.",
+     ex:{hi:"Is formula ko poore column me copy-paste karein — jis row me naam pehle bhi aa chuka hai, wahaan 'Duplicate' likh dega.",
+         en:"Copy this down the column — any row whose value already appeared earlier gets marked 'Duplicate'."}},
+
+    {id:"unique_list", cat:"clean",
+     hi:"List me se sirf unique (bina repeat wali) values nikalna", en:"Pull only the unique values from a list",
+     kw:["unique formula","unique list banana","bina duplicate wali list","distinct values"],
+     modern:"=UNIQUE(A2:A200)",
+     note:"UNIQUE function sirf Excel 365/2021 me hai. Purane Excel me 'Data' tab → 'Advanced Filter' (Unique records only) use karein, ya PivotTable bana kar unique names dekhein.",
+     legacy:"'Data' tab → 'Advanced Filter' → 'Unique records only' select karein",
+     ex:{hi:"Naye Excel me ek hi formula se poori unique list mil jaati hai (apne aap 'spill' ho jaati hai neeche cells me). Purane Excel me Advanced Filter tool use karna padta hai.",
+         en:"In the newest Excel, one formula spills a full unique list automatically. Older Excel needs the Advanced Filter tool instead."}},
+
+    // ---------------- STATS / RANK / % ----------------
+    {id:"rank", cat:"stats",
+     hi:"Number ki rank (1st, 2nd, 3rd...) nikalna list me", en:"Find a number's rank within a list",
+     kw:["rank formula","rank nikalna","1st 2nd position","top scorer nikalna","marks ki rank"],
+     legacy:"=RANK(B2, $B$2:$B$50, 0)",
+     ex:{hi:"B2 ka marks poori list ($B$2:$B$50) me kitne number par hai, batayega. Last '0' ka matlab hai 'zyada = better rank'.",
+         en:"Shows where B2's value ranks among the whole list; the trailing 0 means higher numbers get the better (lower) rank."},
+     tip:"RANK.EQ Excel 2010+ ka naya naam hai, par sirf RANK likhna sab version me chalta hai — safest choice."},
+
+    {id:"running_total", cat:"stats",
+     hi:"Running total / cumulative sum banana", en:"Build a running (cumulative) total",
+     kw:["running total","cumulative sum","chalta hua jod","balance nikalna row by row"],
+     legacy:"=SUM($D$2:D2)   (neeche copy karte jaayein)",
+     ex:{hi:"Pehli row me D2 tak sum, doosri row me D3 tak sum — is tarah copy karte jaane se ek 'chalta hua total' ban jaata hai. Pehla '$' sign column ko lock karta hai.",
+         en:"Row by row, this sums from the top down to the current row — copy it down and you get a running total. The $ locks the starting cell."}},
+
+    {id:"percentage_calc", cat:"stats",
+     hi:"Percentage (%) nikalna", en:"Calculate a percentage",
+     kw:["percentage formula","percent nikalna","marks ka percentage","kitna percent hua"],
+     legacy:"=(B2/C2)*100",
+     ex:{hi:"B2 me mile marks aur C2 me total marks ho, to yeh formula percentage nikaal dega, jaise 350/500 se 70%.",
+         en:"With marks obtained in B2 and total marks in C2, this returns the percentage — e.g. 350/500 becomes 70%."}},
+
+    {id:"percentage_change", cat:"stats",
+     hi:"Do numbers ke beech % badlaav (growth/decline) nikalna", en:"Find the percentage change between two numbers",
+     kw:["percentage change","growth percentage","kitna percent badha ghata","increase decrease percent"],
+     legacy:"=(B2-A2)/A2*100",
+     ex:{hi:"A2 me pichle mahine ki sale aur B2 me is mahine ki sale ho, to yeh formula batayega kitne % badhi ya ghati.",
+         en:"With last month's figure in A2 and this month's in B2, this shows the percentage increase or decrease."}},
+
+    {id:"round_functions", cat:"stats",
+     hi:"Number ko round karna (upar/neeche/decimal tak)", en:"Round a number up, down, or to decimals",
+     kw:["round formula","round up","round down","decimal tak round karna","paise round karna"],
+     legacy:"=ROUND(A2,2)   ·   =ROUNDUP(A2,0)   ·   =ROUNDDOWN(A2,0)",
+     ex:{hi:"ROUND(A2,2) 2 decimal tak round karega (jaise 45.678 → 45.68). ROUNDUP hamesha upar aur ROUNDDOWN hamesha neeche round karta hai.",
+         en:"ROUND(A2,2) rounds to 2 decimals (45.678 → 45.68); ROUNDUP always rounds up, ROUNDDOWN always rounds down."}},
+
+    // ---------------- FINANCE ----------------
+    {id:"emi_pmt", cat:"finance",
+     hi:"Loan ki EMI calculate karna", en:"Calculate a loan's EMI (monthly instalment)",
+     kw:["emi formula","loan emi calculate karna","pmt formula","monthly installment nikalna","home loan emi"],
+     legacy:"=-PMT(10%/12, 60, 500000)",
+     ex:{hi:"10% saalana interest, 60 mahine (5 saal) aur ₹5,00,000 loan ke liye monthly EMI nikaalega. Shuru me minus (-) isliye lagaya taaki result positive number me dikhe.",
+         en:"For a ₹5,00,000 loan at 10% annual interest over 60 months, this gives the monthly EMI. The leading minus keeps the result a positive number."}},
+
+    {id:"gst_calc", cat:"finance",
+     hi:"GST (tax) add ya alag karna", en:"Add GST to a price, or extract GST from a total",
+     kw:["gst formula","gst add karna","gst nikalna total se","tax calculate karna invoice"],
+     legacy:"=A2*1.18   (18% GST jodne ke liye)   ·   =A2-(A2/1.18)   (total me se GST alag karne ke liye)",
+     ex:{hi:"Bina-GST price ₹1000 ho to A2*1.18 se ₹1180 (GST included) milega. Agar A2 me pehle se GST included ₹1180 hai, to doosra formula sirf GST amount (₹180) nikaal dega.",
+         en:"A pre-GST price of ₹1000 becomes ₹1180 with the first formula. If A2 already includes GST (₹1180), the second formula extracts just the GST amount (₹180)."}},
+
+    {id:"simple_interest", cat:"finance",
+     hi:"Simple interest calculate karna", en:"Calculate simple interest",
+     kw:["simple interest formula","interest calculate karna","sadharan byaj nikalna"],
+     legacy:"=(A2*B2*C2)/100",
+     ex:{hi:"A2=principal (jama rashi), B2=rate(%), C2=time(saal), to yeh formula seedha simple interest de dega.",
+         en:"With principal in A2, annual rate(%) in B2, and time in years in C2, this returns the simple interest directly."}},
+
+    // ---------------- VALIDATION / MISC ----------------
+    {id:"dropdown_validation", cat:"clean",
+     hi:"Cell me dropdown list banana", en:"Create a dropdown list in a cell",
+     kw:["dropdown banana","data validation","cell me list select karna","dropdown list excel"],
+     note:"Yeh ek formula nahi, ek menu-step hai: 'Data' tab → 'Data Validation' → 'List' select karein → apni values ya range daalein. Sab version me yeh option maujood hai.",
+     legacy:"Data tab → Data Validation → Allow: List → Source: apni options daalein",
+     ex:{hi:"Jaise 'Pass/Fail' ya 'Delhi/Mumbai/Pune' jaisi fixed options ka dropdown banana ho, to yeh menu-step use karein — koi formula nahi likhna padta.",
+         en:"For a fixed-choice dropdown like 'Pass/Fail' or a city list, use this menu step — no formula is needed."}},
+
+    {id:"absolute_reference", cat:"clean",
+     hi:"Formula copy karte waqt ek cell/range ko fix (lock) karna", en:"Lock a cell reference so it doesn't shift when copied",
+     kw:["dollar sign excel","absolute reference","cell lock karna formula me","$ sign meaning excel","f4 key excel"],
+     legacy:"=A2*$B$1   (F4 key dabakar $ apne aap lag jaata hai)",
+     ex:{hi:"Agar B1 me ek fixed rate hai jise har row apne saath multiply karni hai, to B1 ko $B$1 likhein — copy karne par yeh nahi hilega, sirf A2 badlega.",
+         en:"If B1 holds a fixed rate every row should multiply by, write it as $B$1 — copying the formula down keeps B1 locked while A2 changes."}},
+
+    {id:"sort_filter", cat:"clean",
+     hi:"Data ko formula se sort ya filter karna", en:"Sort or filter data using a formula",
+     kw:["sort formula","filter formula","data sort karna formula se","dynamic sort"],
+     modern:"=SORT(A2:B50, 2, -1)   ·   =FILTER(A2:B50, C2:C50=\"Delhi\")",
+     note:"SORT aur FILTER function sirf Excel 365/2021 me hai. Purane Excel me 'Data' tab ke Sort aur Filter (funnel icon) buttons use karein — woh sab version me hain.",
+     legacy:"Data tab → Sort  /  Data tab → Filter",
+     ex:{hi:"Naye Excel me formula se hi apne-aap sorted/filtered list ban jaati hai. Purane Excel me yeh Data tab ke button se manually karte hain.",
+         en:"Newer Excel can spill a live sorted/filtered list via formula. Older Excel does the same job manually via the Data tab's Sort and Filter buttons."}},
+
+    {id:"count_text_vs_number", cat:"math",
+     hi:"Kitne cells me text hai aur kitno me number, ginna", en:"Count how many cells hold text vs numbers",
+     kw:["counta formula","blank cells count","kitne cell khali hai","count numbers only"],
+     legacy:"=COUNT(A2:A50)   (sirf numbers)   ·   =COUNTA(A2:A50)   (khali chhod kar sab)   ·   =COUNTBLANK(A2:A50)   (sirf khali)",
+     ex:{hi:"COUNT sirf number waale cells ginta hai, COUNTA khaali chhod kar kuch bhi (text+number) gin leta hai, aur COUNTBLANK sirf khaali cells ginta hai.",
+         en:"COUNT only counts numeric cells, COUNTA counts anything non-blank, and COUNTBLANK counts only empty cells."}}
+  ];
+
+  var CATS = [
+    {id:"all", hi:"सभी", en:"All"},
+    {id:"lookup", hi:"ढूंढना", en:"Lookup"},
+    {id:"math", hi:"जोड़-गिनती", en:"Sum & Count"},
+    {id:"logic", hi:"शर्तें (IF)", en:"Logic"},
+    {id:"text", hi:"टेक्स्ट", en:"Text"},
+    {id:"date", hi:"तारीख", en:"Date & Time"},
+    {id:"clean", hi:"डेटा सफ़ाई", en:"Clean-up"},
+    {id:"stats", hi:"रैंक व %", en:"Stats"},
+    {id:"finance", hi:"फाइनेंस", en:"Finance"}
+  ];
+
+  var VERSION_LABELS = {
+    modern:"Excel 365 / 2021",
+    mid:"Excel 2016 / 2019",
+    legacy:"Excel 2007–2013"
+  };
+
+  var state = { tier:null, cat:"all", query:"" };
+
+  function pickFormula(entry, tier){
+    var order = tier==="modern" ? ["modern","mid","legacy"]
+              : tier==="mid" ? ["mid","legacy","modern"]
+              : ["legacy","mid","modern"];
+    for(var i=0;i<order.length;i++){
+      if(entry[order[i]]) return {text:entry[order[i]], tierUsed:order[i]};
+    }
+    return {text:"", tierUsed:tier};
+  }
+
+  function score(entry, qTokens){
+    var hay = (entry.hi+" "+entry.en+" "+entry.kw.join(" ")).toLowerCase();
+    var s = 0;
+    qTokens.forEach(function(t){
+      if(!t) return;
+      if(hay.indexOf(t)!==-1) s += t.length>=4 ? 3 : 1;
+    });
+    entry.kw.forEach(function(k){
+      if(qTokens.indexOf(k.toLowerCase())!==-1) s += 4;
+    });
+    return s;
+  }
+
+  function search(query){
+    var q = query.trim().toLowerCase();
+    if(!q) return [];
+    var qTokens = q.split(/[^a-z0-9ऀ-ॿ]+/).filter(Boolean);
+    var scored = DB.map(function(e){ return {e:e, s:score(e, qTokens)}; })
+                    .filter(function(r){ return r.s>0; })
+                    .sort(function(a,b){ return b.s-a.s; });
+    return scored.slice(0,6).map(function(r){ return r.e; });
+  }
+
+  function byCategory(catId){
+    if(catId==="all") return DB;
+    return DB.filter(function(e){ return e.cat===catId; });
+  }
+
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+
+  function renderCard(entry){
+    var tier = state.tier || "legacy";
+    var picked = pickFormula(entry, tier);
+    var catObj = CATS.filter(function(c){return c.id===entry.cat;})[0];
+    var fallbackNote = "";
+    if(state.tier && picked.tierUsed !== state.tier){
+      fallbackNote = '<p class="fallback-note">⚠ <span>Aapke Excel (' + esc(VERSION_LABELS[state.tier]) +
+        ') me yeh feature available nahi — isliye <b>' + esc(VERSION_LABELS[picked.tierUsed]) +
+        '</b> wala tarika dikhaya gaya hai.</span></p>';
+    }
+    var noteHtml = entry.note ? '<p class="fallback-note">ℹ <span>' + esc(entry.note) + '</span></p>' : "";
+    return '' +
+    '<div class="card">' +
+      '<div class="card-head">' +
+        '<div>' +
+          '<p class="card-title-hi">'+esc(entry.hi)+'</p>' +
+          '<p class="card-title-en">'+esc(entry.en)+'</p>' +
+        '</div>' +
+        '<span class="card-cat">'+esc(catObj?catObj.hi:entry.cat)+'</span>' +
+      '</div>' +
+      '<div class="card-body">' +
+        fallbackNote + noteHtml +
+        '<div class="formula-strip">' +
+          '<code>'+esc(picked.text)+'</code>' +
+          '<button type="button" class="copy-btn" data-formula="'+esc(picked.text)+'">Copy</button>' +
+        '</div>' +
+        '<div class="example-box">' +
+          '<div class="ex-label">उदाहरण / Example</div>' +
+          '<div class="ex-text"><div class="hi">'+esc(entry.ex.hi)+'</div><div class="en">'+esc(entry.ex.en)+'</div></div>' +
+        '</div>' +
+        (entry.tip ? '<p class="tip">💡 '+esc(entry.tip)+'</p>' : "") +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderEmpty(){
+    return '<div class="empty-state">' +
+      '<p class="big">कोई formula नहीं मिला 🤔</p>' +
+      '<p>Thoda alag shabdon me try karein — jaise "sum", "lookup", "date", "duplicate".<br>' +
+      '<span style="font-size:13px">No exact match — try simpler words like "sum", "lookup", "date", or browse a category above.</span></p>' +
+    '</div>';
+  }
+
+  function render(){
+    var results = document.getElementById("results");
+    var list, statusText;
+    if(state.query.trim()){
+      list = search(state.query);
+      statusText = list.length ? (list.length+" result(s) for \""+state.query+"\"") : "";
+    } else {
+      list = byCategory(state.cat);
+      var catObj = CATS.filter(function(c){return c.id===state.cat;})[0];
+      statusText = list.length + " formulas — " + (catObj?catObj.en:"");
+    }
+    var html = '<p class="status-line">'+esc(statusText)+'</p>';
+    html += list.length ? list.map(renderCard).join("") : renderEmpty();
+    results.innerHTML = html;
+  }
+
+  function renderCats(){
+    var row = document.getElementById("catRow");
+    row.innerHTML = CATS.map(function(c){
+      return '<button type="button" class="cat-chip" data-cat="'+c.id+'" aria-pressed="'+(state.cat===c.id)+'">'+esc(c.hi)+' · '+esc(c.en)+'</button>';
+    }).join("");
+  }
+
+  function updateVersionNote(){
+    var note = document.getElementById("versionNote");
+    if(!state.tier){
+      note.classList.remove("show");
+      return;
+    }
+    note.classList.add("show");
+    note.innerHTML = 'Chosen: <b>'+esc(VERSION_LABELS[state.tier])+'</b> ke hisab se formulas dikhaye jaayenge.';
+  }
+
+  // events
+  document.getElementById("searchForm").addEventListener("submit", function(e){
+    e.preventDefault();
+    state.query = document.getElementById("query").value;
+    render();
+  });
+  document.getElementById("query").addEventListener("input", function(e){
+    state.query = e.target.value;
+    render();
+  });
+
+  document.querySelectorAll(".try").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      var q = btn.getAttribute("data-q");
+      document.getElementById("query").value = q;
+      state.query = q;
+      render();
+    });
+  });
+
+  document.getElementById("versionPills").addEventListener("click", function(e){
+    var btn = e.target.closest(".pill");
+    if(!btn) return;
+    state.tier = btn.getAttribute("data-tier");
+    document.querySelectorAll(".pill").forEach(function(p){ p.setAttribute("aria-pressed", p===btn ? "true":"false"); });
+    updateVersionNote();
+    render();
+  });
+
+  document.getElementById("catRow").addEventListener("click", function(e){
+    var btn = e.target.closest(".cat-chip");
+    if(!btn) return;
+    state.cat = btn.getAttribute("data-cat");
+    state.query = "";
+    document.getElementById("query").value = "";
+    document.querySelectorAll(".cat-chip").forEach(function(c){ c.setAttribute("aria-pressed", c===btn ? "true":"false"); });
+    render();
+  });
+
+  document.getElementById("results").addEventListener("click", function(e){
+    var btn = e.target.closest(".copy-btn");
+    if(!btn) return;
+    var text = btn.getAttribute("data-formula");
+    var done = function(){
+      var old = btn.textContent;
+      btn.textContent = "Copied!";
+      btn.classList.add("copied");
+      setTimeout(function(){ btn.textContent = old; btn.classList.remove("copied"); }, 1400);
+    };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done).catch(done);
+    } else {
+      done();
+    }
+  });
+
+  renderCats();
+  render();
+})();
+</script>
+</body>
+</html>
